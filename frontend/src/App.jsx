@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useState } from "react";
+import { useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { CartProvider } from "./context/CartContext";
@@ -6,16 +6,15 @@ import Navbar from "./components/Navbar";
 import CartDrawer from "./components/CartDrawer";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Toast from "./components/Toast";
-// Load route pages only when a user visits them to keep the first bundle smaller.
-const Login = lazy(() => import("./pages/Login"));
-const Signup = lazy(() => import("./pages/Signup"));
-const BuyerDashboard = lazy(() => import("./pages/BuyerDashboard"));
-const ProductDetail = lazy(() => import("./pages/ProductDetail"));
-const BuyerOrders = lazy(() => import("./pages/BuyerOrders"));
-const FarmerDashboard = lazy(() => import("./pages/FarmerDashboard"));
-const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
-const Profile = lazy(() => import("./pages/Profile"));
-const NotFound = lazy(() => import("./pages/NotFound"));
+import Login from "./pages/Login";
+import Signup from "./pages/Signup";
+import BuyerDashboard from "./pages/BuyerDashboard";
+import ProductDetail from "./pages/ProductDetail";
+import BuyerOrders from "./pages/BuyerOrders";
+import FarmerDashboard from "./pages/FarmerDashboard";
+import AdminDashboard from "./pages/AdminDashboard";
+import Profile from "./pages/Profile";
+import NotFound from "./pages/NotFound";
 
 function HomeRedirect() {
   const { user } = useAuth();
@@ -30,26 +29,19 @@ function AppShell() {
   const [refreshKey, setRefreshKey] = useState(0);
   const [toast, setToast] = useState(null);
 
-  const showToast = useCallback((message, type = "success") => {
+  function showToast(message, type = "success") {
     setToast({ message, type });
     setTimeout(() => {
       setToast((current) => (current?.message === message ? null : current));
     }, 3500);
-  }, []);
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-paper text-ink">
       {user && <Navbar onOpenCart={() => setCartOpen(true)} />}
 
       <div className="flex-1">
-        <Suspense
-          fallback={
-            <div className="max-w-6xl mx-auto px-4 py-16 text-center text-sm text-ink/60">
-              Loading page...
-            </div>
-          }
-        >
-          <Routes>
+        <Routes>
           <Route path="/" element={<HomeRedirect />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
@@ -103,9 +95,8 @@ function AppShell() {
             }
           />
 
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </Suspense>
+          <Route path="*" element={<NotFound />} />
+        </Routes>
       </div>
 
       {user && user.role === "buyer" && (

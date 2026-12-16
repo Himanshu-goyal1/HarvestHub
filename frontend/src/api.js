@@ -28,9 +28,8 @@ export const api = {
   updateProfile: (userId, payload) =>
     request(`/users/${userId}/profile`, { method: "PUT", body: JSON.stringify(payload) }),
 
-  // Categories, farmers & products
+  // Categories & Products
   getCategories: () => request("/categories"),
-  getFarmers: () => request("/farmers"),
   getProducts: (params = {}) => {
     const query = new URLSearchParams();
     Object.entries(params).forEach(([key, val]) => {

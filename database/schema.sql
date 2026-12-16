@@ -4,11 +4,11 @@
 -- Payments, Coupons, Wishlist, and Notifications.
 -- ============================================================================
 
-CREATE DATABASE IF NOT EXISTS harvest_hub
+CREATE DATABASE IF NOT EXISTS harvest_hub_fee
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
 
-USE harvest_hub;
+USE harvest_hub_fee;
 
 -- Drop tables in reverse dependency order for clean re-runs
 DROP TABLE IF EXISTS notifications;

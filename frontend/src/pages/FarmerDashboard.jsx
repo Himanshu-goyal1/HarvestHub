@@ -1,32 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
-import {
-  Plus,
-  Pencil,
-  Trash2,
-  AlertTriangle,
-  IndianRupee,
-  TrendingUp,
-  Star,
-  Package,
-  ShoppingBag,
-} from "lucide-react";
+import { Plus, Pencil, Trash2, AlertTriangle, IndianRupee, TrendingUp } from "lucide-react";
 import { api } from "../api";
 import { useAuth } from "../context/AuthContext";
 import Modal from "../components/Modal";
 import { formatDate, formatRupees, getStockBadge } from "../utils/formatters";
-
-function MetricCard({ label, value, note, Icon }) {
-  return (
-    <article className="bg-white border border-line rounded-2xl p-5">
-      <div className="flex items-center justify-between gap-3 text-xs font-semibold text-ink/60">
-        <span>{label}</span>
-        <Icon className="w-4 h-4 text-forest" />
-      </div>
-      <p className="text-2xl font-mono font-bold text-forest mt-2">{value}</p>
-      {note && <p className="text-xs text-ink/55 mt-1">{note}</p>}
-    </article>
-  );
-}
 
 const EMPTY_FORM = {
   productName: "",
@@ -201,134 +178,66 @@ export default function FarmerDashboard({ showToast }) {
         <>
           {activeTab === "overview" && stats && (
             <section className="space-y-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                <MetricCard
-                  label="TOTAL ORDER VALUE"
-                  value={formatRupees(stats.totalRevenue)}
-                  note="Before discounts, excludes cancelled orders"
-                  Icon={IndianRupee}
-                />
-                <MetricCard
-                  label="THIS MONTH"
-                  value={formatRupees(stats.monthlyRevenue)}
-                  note="Non-cancelled order value this month"
-                  Icon={TrendingUp}
-                />
-                <MetricCard
-                  label="TOTAL ORDERS"
-                  value={stats.totalOrders}
-                  note={`${stats.pendingOrders} waiting for action`}
-                  Icon={ShoppingBag}
-                />
-                <MetricCard
-                  label="ACTIVE LISTINGS"
-                  value={`${stats.activeListings} / ${stats.totalListings}`}
-                  note="Active crops out of all listings"
-                  Icon={Package}
-                />
-                <MetricCard
-                  label="UNITS ORDERED"
-                  value={stats.totalUnitsOrdered}
-                  note="Across all non-cancelled orders"
-                  Icon={TrendingUp}
-                />
-                <MetricCard
-                  label="FARMER RATING"
-                  value={`${Number(stats.averageRating).toFixed(1)} / 5`}
-                  note={`${stats.reviewCount} customer reviews`}
-                  Icon={Star}
-                />
-              </div>
-
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <article className="bg-white border border-line rounded-2xl p-5">
-                  <h2 className="font-display font-bold text-lg mb-3">Orders by Status</h2>
-                  {stats.statusCounts.length === 0 ? (
-                    <p className="text-sm text-ink/60">You have not received any orders yet.</p>
-                  ) : (
-                    <div className="flex flex-wrap gap-2">
-                      {stats.statusCounts.map((status) => (
-                        <span
-                          key={status.order_status}
-                          className="text-xs font-mono px-3 py-2 rounded-xl bg-paper border border-line"
-                        >
-                          {status.order_status}: {status.orderCount}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                  <p className="text-xs text-ink/55 mt-4">
-                    Update an order's status from the Incoming Orders tab.
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="bg-white border border-line rounded-2xl p-5">
+                  <div className="flex justify-between text-xs font-semibold text-ink/60">
+                    <span>TOTAL REVENUE</span>
+                    <IndianRupee className="w-4 h-4 text-forest" />
+                  </div>
+                  <p className="text-2xl font-mono font-bold text-forest mt-2">
+                    {formatRupees(stats.totalRevenue)}
                   </p>
-                </article>
+                </div>
 
-                <article className="bg-white border border-line rounded-2xl p-5">
-                  <div className="flex items-center justify-between gap-3 mb-3">
-                    <h2 className="font-display font-bold text-lg">Low Stock Alerts</h2>
+                <div className="bg-white border border-line rounded-2xl p-5">
+                  <p className="text-xs font-semibold text-ink/60 mb-2">ORDERS BY STATUS</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {stats.statusCounts.map((s) => (
+                      <span key={s.order_status} className="text-xs font-mono px-2 py-0.5 rounded bg-paper border border-line">
+                        {s.order_status}: {s.orderCount}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="bg-white border border-line rounded-2xl p-5">
+                  <div className="flex justify-between text-xs font-semibold text-ink/60 mb-2">
+                    <span>LOW STOCK ALERTS</span>
                     <AlertTriangle className="w-4 h-4 text-rust" />
                   </div>
                   {stats.lowStockProducts.length === 0 ? (
-                    <p className="text-sm text-leaf font-medium">All active crops are well stocked.</p>
+                    <p className="text-xs text-leaf font-medium">All crops well stocked!</p>
                   ) : (
-                    <ul className="space-y-2">
-                      {stats.lowStockProducts.map((product) => (
-                        <li key={product.product_id} className="flex justify-between gap-3 text-sm">
-                          <span className="font-medium">{product.product_name}</span>
-                          <span className="text-rust font-semibold whitespace-nowrap">
-                            {product.quantity} {product.unit} left
-                          </span>
+                    <ul className="text-xs space-y-1">
+                      {stats.lowStockProducts.map((p) => (
+                        <li key={p.product_id} className="text-rust font-medium">
+                          {p.product_name}: {p.quantity} {p.unit} left
                         </li>
                       ))}
                     </ul>
                   )}
-                </article>
+                </div>
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <article className="bg-white border border-line rounded-2xl p-6">
-                  <div className="flex items-center gap-2 mb-4">
-                    <TrendingUp className="w-4 h-4 text-forest" />
-                    <h2 className="text-lg font-display font-bold">Top Selling Products</h2>
+              <div className="bg-white border border-line rounded-2xl p-6">
+                <div className="flex items-center gap-2 mb-4">
+                  <TrendingUp className="w-4 h-4 text-forest" />
+                  <h2 className="text-lg font-display font-bold">Top Selling Products</h2>
+                </div>
+                {stats.topProducts.length === 0 ? (
+                  <p className="text-sm text-ink/60">No sales recorded yet.</p>
+                ) : (
+                  <div className="space-y-2">
+                    {stats.topProducts.map((p) => (
+                      <div key={p.product_id} className="flex justify-between text-sm p-3 rounded-xl bg-paper border border-line">
+                        <span className="font-semibold">{p.product_name}</span>
+                        <span className="font-mono text-forest">
+                          {p.totalSold} sold • {formatRupees(p.revenue)}
+                        </span>
+                      </div>
+                    ))}
                   </div>
-                  {stats.topProducts.length === 0 ? (
-                    <p className="text-sm text-ink/60">No sales recorded yet.</p>
-                  ) : (
-                    <div className="space-y-2">
-                      {stats.topProducts.map((product) => (
-                        <div key={product.product_id} className="flex justify-between gap-3 text-sm p-3 rounded-xl bg-paper border border-line">
-                          <span className="font-semibold">{product.product_name}</span>
-                          <span className="font-mono text-forest text-right">
-                            {product.totalSold} sold • {formatRupees(product.revenue)}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </article>
-
-                <article className="bg-white border border-line rounded-2xl p-6">
-                  <h2 className="text-lg font-display font-bold mb-4">Orders Needing Attention</h2>
-                  {orders.filter((order) => ["PLACED", "PREORDERED"].includes(order.order_status)).length === 0 ? (
-                    <p className="text-sm text-ink/60">No new orders are waiting for a response.</p>
-                  ) : (
-                    <div className="space-y-3">
-                      {orders
-                        .filter((order) => ["PLACED", "PREORDERED"].includes(order.order_status))
-                        .slice(0, 4)
-                        .map((order) => (
-                          <div key={order.order_id} className="flex justify-between items-center gap-3 text-sm border-b border-line/70 pb-2 last:border-0">
-                            <div>
-                              <p className="font-semibold">Order #{order.order_id}</p>
-                              <p className="text-xs text-ink/60">{order.buyer_name} • {order.order_status}</p>
-                            </div>
-                            <span className="font-mono text-forest whitespace-nowrap">
-                              {formatRupees(order.total_amount)}
-                            </span>
-                          </div>
-                        ))}
-                    </div>
-                  )}
-                </article>
+                )}
               </div>
             </section>
           )}

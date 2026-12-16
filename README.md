@@ -10,7 +10,7 @@ A clean, full-stack agricultural marketplace connecting farmers directly with bu
 harvesthub-rebuilt/
 ├── database/
 │   ├── schema.sql          # MySQL tables: users, categories, products, orders
-│   └── sample_data.sql     # Sample categories, users, crops, and orders
+│   └── seed.sql            # Sample categories, users, 8 crops, and 3 orders
 ├── backend/
 │   ├── .env.example        # Environment variable template (PORT, DB_*)
 │   ├── db.js               # MySQL connection pool (mysql2/promise)
@@ -22,9 +22,8 @@ harvesthub-rebuilt/
     ├── src/
     │   ├── api.js          # Fetch + async/await API client
     │   ├── context/        # AuthContext & CartContext (localStorage persistence)
-    │   ├── hooks/          # useDebounce, useThrottle, useInfiniteScroll
     │   ├── components/     # Navbar, ProduceCard, CartDrawer, Modal, ProtectedRoute, Toast
-    │   ├── pages/          # Login, Signup, dashboards, profile, orders and product details
+    │   ├── pages/          # Login, Signup, BuyerDashboard, ProductDetail, BuyerOrders, FarmerDashboard, NotFound
     │   ├── utils/          # formatters.js & formatters.test.js
     │   └── __tests__/      # React Testing Library + Jest example (Marketplace.test.jsx)
 ```
@@ -37,7 +36,7 @@ harvesthub-rebuilt/
 Run the schema and seed scripts in MySQL Workbench or the MySQL CLI:
 ```sql
 SOURCE database/schema.sql;
-SOURCE database/sample_data.sql;
+SOURCE database/seed.sql;
 ```
 
 ### 2. Backend (`http://localhost:5000`)
@@ -68,18 +67,7 @@ npm run dev               # Starts Vite dev server
 | :--- | :--- | :--- |
 | **CLO01** | Semantic HTML5 (`<header>`, `<nav>`, `<main>`, `<article>`, `<aside>`), CSS3 Box Model, Flexbox, CSS Grid, responsive mobile menu, accessible focus outlines | `frontend/index.html`, `src/index.css`, `Navbar.jsx`, `BuyerDashboard.jsx` |
 | **CLO02** | ES6+ (`const`/`let`, arrow functions, destructuring, spread), `async`/`await`, Fetch API, `localStorage`, JSON, form handling | `src/api.js`, `AuthContext.jsx`, `CartContext.jsx` |
-| **CLO03** | React + Vite, JSX, props, state, lists, conditional rendering, built-in/custom hooks, React Router v6, protected routes, route-based lazy loading | `App.jsx`, `hooks/`, `BuyerDashboard.jsx`, `ProtectedRoute.jsx` |
-| **CLO04** | Context API, loading skeletons, error/empty states, form validation, reusable UI, debounced search, throttled infinite scrolling, server-side filtering and pagination, role-based profiles | `AuthContext.jsx`, `hooks/`, `FarmerDashboard.jsx`, `BuyerDashboard.jsx`, `Profile.jsx` |
+| **CLO03** | React + Vite, JSX, props, state, lists, conditional rendering, hooks (`useState`, `useEffect`, `useRef`, `useMemo`, `useCallback`), React Router v6 (dynamic `/product/:id`, protected routes, 404) | `App.jsx`, `BuyerDashboard.jsx`, `ProductDetail.jsx`, `ProtectedRoute.jsx`, `NotFound.jsx` |
+| **CLO04** | Context API, loading skeletons, error/empty states, form validation, reusable UI (Modal, Tabs, Cart Drawer, Toast), debounced search, filter, sort, pagination | `AuthContext.jsx`, `CartContext.jsx`, `Modal.jsx`, `CartDrawer.jsx`, `FarmerDashboard.jsx`, `BuyerDashboard.jsx` |
 | **CLO05** | Full REST API CRUD (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`) with MySQL transactions and stock updates | `backend/server.js`, `frontend/src/api.js`, `FarmerDashboard.jsx` |
 | **CLO06** | Unit & UI testing (`node:test` + React Testing Library), environment variables (`.env`), production build (`npm run build`) | `backend/tests/api.test.js`, `src/utils/formatters.test.js`, `src/__tests__/Marketplace.test.jsx`, `.env.example` |
-
-
-## Added Frontend Features
-
-- **Custom hooks:** `useDebounce` delays marketplace searches until typing pauses; `useThrottle` limits repeated load-more calls; `useInfiniteScroll` observes the list's bottom sentinel with `IntersectionObserver`.
-- **Infinite scrolling:** the marketplace requests six products at a time. Search, category, farmer, month, price, stock and sort filters are applied by the backend before each batch is returned.
-- **Lazy loading:** route pages use `React.lazy` and `Suspense`, so each page's JavaScript is loaded when the route is visited. Product photos are not currently part of the database schema, so image lazy-loading is not added to a page that has no product images.
-- **Farmer dashboard:** total and monthly pre-discount order value, order count, pending orders, active listings, units ordered, customer rating, status breakdown, low-stock alerts, best sellers and orders needing attention.
-- **Role-based profiles:** buyers see their order count, non-cancelled spending and wishlist count. Farmers see listing, order, order-value and rating summaries. Both can update their name and contact/location details; email remains read-only.
-
-The additions reuse the existing MySQL tables. No schema reset or new database table is required. Restart the backend after updating the code. Existing frontend and backend install/run commands remain unchanged.

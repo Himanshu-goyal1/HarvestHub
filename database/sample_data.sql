@@ -3,7 +3,7 @@
 -- Run after schema.sql.
 -- ============================================================================
 
-USE harvest_hub;
+USE harvest_hub_fee;
 
 -- 1. Categories
 INSERT INTO categories (category_name) VALUES
